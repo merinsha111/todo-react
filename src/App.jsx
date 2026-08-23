@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import "./App.css";
 
 function App() {
   const [task, setTask] = useState("");
@@ -20,6 +19,7 @@ function App() {
 
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
+
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("darkMode") === "true";
   });
@@ -146,16 +146,30 @@ function App() {
     return due < today;
   };
 
+  const inputClass =
+    "w-full rounded-xl border-2 border-purple-100 bg-gray-50 px-4 py-3 text-gray-700 outline-none transition focus:border-purple-500 focus:bg-white dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:focus:border-purple-500";
+
+  const selectClass =
+    "w-full rounded-xl border-2 border-purple-100 bg-gray-50 px-3 py-3 text-gray-700 outline-none transition focus:border-purple-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white";
+
   return (
-    <div className={darkMode ? "app dark" : "app"}>
-      <div className="container">
+    <div
+      className={`min-h-screen px-4 py-8 transition-colors ${
+        darkMode
+          ? "bg-gray-950 text-white"
+          : "bg-gradient-to-br from-purple-100 via-white to-pink-100 text-gray-800"
+      }`}
+    >
+      <div className="mx-auto w-full max-w-4xl rounded-3xl bg-white p-6 shadow-2xl sm:p-8 dark:bg-gray-900">
 
         {/* Header */}
-        <div className="header">
-          <h1>My To-Do List</h1>
+        <div className="mb-8 flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <h1 className="m-0 text-4xl font-bold tracking-tight text-purple-800 dark:text-purple-300">
+            My To-Do List
+          </h1>
 
           <button
-            className="theme-button"
+            className="rounded-xl bg-purple-100 px-4 py-2 font-medium text-purple-700 transition hover:bg-purple-200 dark:bg-gray-800 dark:text-purple-300 dark:hover:bg-gray-700"
             onClick={() => setDarkMode(!darkMode)}
           >
             {darkMode ? "☀️ Light" : "🌙 Dark"}
@@ -163,18 +177,18 @@ function App() {
         </div>
 
         {/* Search */}
-        <div className="search-section">
+        <div className="mb-5">
           <input
             type="text"
             placeholder="🔍 Search tasks..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            className={inputClass}
           />
         </div>
 
         {/* Add Task */}
-        <div className="input-section">
-
+        <div className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-4">
           <input
             type="text"
             placeholder="Enter your task..."
@@ -185,11 +199,13 @@ function App() {
                 addTask();
               }
             }}
+            className={inputClass}
           />
 
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
+            className={selectClass}
           >
             <option value="high">🔴 High</option>
             <option value="medium">🟠 Medium</option>
@@ -199,6 +215,7 @@ function App() {
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
+            className={selectClass}
           >
             <option>Personal</option>
             <option>School</option>
@@ -210,45 +227,47 @@ function App() {
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
+            className={selectClass}
           />
 
-          <button onClick={addTask}>Add</button>
+          <button
+            onClick={addTask}
+            className="rounded-xl bg-purple-600 px-5 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-purple-700 md:col-span-4"
+          >
+            + Add Task
+          </button>
         </div>
 
         {/* Filters */}
-        <div className="filters">
-
-          <button
-            className={filter === "all" ? "active-filter" : ""}
-            onClick={() => setFilter("all")}
-          >
-            All ({totalTasks})
-          </button>
-
-          <button
-            className={filter === "active" ? "active-filter" : ""}
-            onClick={() => setFilter("active")}
-          >
-            Active ({activeTasks})
-          </button>
-
-          <button
-            className={filter === "completed" ? "active-filter" : ""}
-            onClick={() => setFilter("completed")}
-          >
-            Completed ({completedTasks})
-          </button>
-
+        <div className="mb-6 flex flex-wrap justify-center gap-2">
+          {[
+            ["all", `All (${totalTasks})`],
+            ["active", `Active (${activeTasks})`],
+            ["completed", `Completed (${completedTasks})`],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              onClick={() => setFilter(value)}
+              className={`rounded-xl border px-5 py-2.5 font-medium transition ${
+                filter === value
+                  ? "border-purple-600 bg-purple-600 text-white shadow-md"
+                  : "border-purple-200 bg-white text-purple-700 hover:bg-purple-50 dark:border-gray-700 dark:bg-gray-800 dark:text-purple-300 dark:hover:bg-gray-700"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         {/* Task List */}
-        <div className="task-list">
-
+        <div className="flex flex-col gap-3">
           {filteredTasks.length === 0 ? (
-            <div className="empty-message">
-              <div className="empty-icon">✓</div>
+            <div className="rounded-2xl border border-dashed border-gray-300 py-12 text-center dark:border-gray-700">
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-purple-100 text-2xl font-bold text-purple-600 dark:bg-purple-900/40">
+                ✓
+              </div>
 
-              <p>
+              <p className="text-gray-500 dark:text-gray-400">
                 {search
                   ? "No tasks found"
                   : filter === "completed"
@@ -260,25 +279,21 @@ function App() {
             </div>
           ) : (
             filteredTasks.map((item) => (
-
               <div
-                className={`task ${
-                  item.completed ? "task-completed" : ""
-                } ${isOverdue(item) ? "task-overdue" : ""}`}
                 key={item.id}
+                className={`rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-md ${
+                  isOverdue(item)
+                    ? "border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/30"
+                    : "border-gray-200 bg-gray-50 dark:border-gray-700 dark:bg-gray-800"
+                }`}
               >
-
                 {editingId === item.id ? (
-
                   /* EDIT MODE */
-                  <div className="edit-area">
-
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
                     <input
-                      className="edit-input"
                       value={editingText}
-                      onChange={(e) =>
-                        setEditingText(e.target.value)
-                      }
+                      onChange={(e) => setEditingText(e.target.value)}
+                      className={inputClass}
                     />
 
                     <select
@@ -286,6 +301,7 @@ function App() {
                       onChange={(e) =>
                         setEditingPriority(e.target.value)
                       }
+                      className={selectClass}
                     >
                       <option value="high">🔴 High</option>
                       <option value="medium">🟠 Medium</option>
@@ -297,6 +313,7 @@ function App() {
                       onChange={(e) =>
                         setEditingCategory(e.target.value)
                       }
+                      className={selectClass}
                     >
                       <option>Personal</option>
                       <option>School</option>
@@ -310,54 +327,56 @@ function App() {
                       onChange={(e) =>
                         setEditingDueDate(e.target.value)
                       }
+                      className={selectClass}
                     />
 
-                    <div className="edit-buttons">
-
+                    <div className="flex gap-2 md:col-span-4">
                       <button
-                        className="save-button"
                         onClick={() => saveEdit(item.id)}
+                        className="flex-1 rounded-lg bg-emerald-500 px-4 py-2 font-medium text-white transition hover:bg-emerald-600"
                       >
                         Save
                       </button>
 
                       <button
-                        className="cancel-button"
                         onClick={() => setEditingId(null)}
+                        className="flex-1 rounded-lg bg-gray-500 px-4 py-2 font-medium text-white transition hover:bg-gray-600"
                       >
                         Cancel
                       </button>
-
                     </div>
-
                   </div>
-
                 ) : (
-
                   /* NORMAL MODE */
-                  <>
-                    <div className="task-content">
-
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
                       <input
                         type="checkbox"
                         checked={item.completed}
                         onChange={() => toggleTask(item.id)}
+                        className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-purple-600"
                       />
 
-                      <div className="task-info">
-
+                      <div className="min-w-0 flex-1">
                         <span
-                          className={
-                            item.completed ? "completed" : ""
-                          }
+                          className={`block break-words text-lg font-medium ${
+                            item.completed
+                              ? "text-gray-400 line-through"
+                              : "text-gray-700 dark:text-gray-100"
+                          }`}
                         >
                           {item.text}
                         </span>
 
-                        <div className="task-details">
-
+                        <div className="mt-2 flex flex-wrap gap-2 text-sm">
                           <span
-                            className={`priority ${item.priority}`}
+                            className={`rounded-full px-3 py-1 font-medium ${
+                              item.priority === "high"
+                                ? "bg-red-100 text-red-700"
+                                : item.priority === "medium"
+                                ? "bg-orange-100 text-orange-700"
+                                : "bg-green-100 text-green-700"
+                            }`}
                           >
                             {item.priority === "high"
                               ? "🔴 High"
@@ -366,115 +385,119 @@ function App() {
                               : "🟢 Low"}
                           </span>
 
-                          <span className="category">
+                          <span className="rounded-full bg-purple-100 px-3 py-1 font-medium text-purple-700">
                             📁 {item.category}
                           </span>
 
                           {item.dueDate && (
                             <span
-                              className={
+                              className={`rounded-full px-3 py-1 font-medium ${
                                 isOverdue(item)
-                                  ? "overdue"
-                                  : "due-date"
-                              }
+                                  ? "bg-red-100 text-red-700"
+                                  : "bg-blue-100 text-blue-700"
+                              }`}
                             >
                               📅 {item.dueDate}
                               {isOverdue(item) && " - OVERDUE"}
                             </span>
                           )}
-
                         </div>
-
                       </div>
-
                     </div>
 
-                    <div className="task-buttons">
-
+                    <div className="flex gap-2 sm:shrink-0">
                       <button
-                        className="edit-button"
                         onClick={() => startEdit(item)}
+                        className="flex-1 rounded-lg bg-purple-600 px-4 py-2 font-medium text-white transition hover:bg-purple-700 sm:flex-none"
                       >
                         Edit
                       </button>
 
                       <button
-                        className="delete-button"
                         onClick={() => deleteTask(item.id)}
+                        className="flex-1 rounded-lg bg-red-500 px-4 py-2 font-medium text-white transition hover:bg-red-600 sm:flex-none"
                       >
                         Delete
                       </button>
-
                     </div>
-                  </>
+                  </div>
                 )}
-
               </div>
-
             ))
           )}
-
         </div>
 
         {/* Statistics */}
-        <div className="stats">
-
-          <div className="stat">
-            <strong>{totalTasks}</strong>
-            <span>Total</span>
+        <div className="my-6 grid grid-cols-2 gap-3 rounded-2xl bg-purple-50 p-5 dark:bg-purple-950/40 sm:grid-cols-4">
+          <div className="text-center">
+            <strong className="block text-2xl font-bold text-purple-700 dark:text-purple-300">
+              {totalTasks}
+            </strong>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              Total
+            </span>
           </div>
 
-          <div className="stat">
-            <strong>{activeTasks}</strong>
-            <span>Active</span>
+          <div className="text-center">
+            <strong className="block text-2xl font-bold text-blue-600">
+              {activeTasks}
+            </strong>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              Active
+            </span>
           </div>
 
-          <div className="stat">
-            <strong>{completedTasks}</strong>
-            <span>Completed</span>
+          <div className="text-center">
+            <strong className="block text-2xl font-bold text-emerald-600">
+              {completedTasks}
+            </strong>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              Completed
+            </span>
           </div>
 
-          <div className="stat">
-            <strong>{completionPercentage}%</strong>
-            <span>Progress</span>
+          <div className="text-center">
+            <strong className="block text-2xl font-bold text-purple-700 dark:text-purple-300">
+              {completionPercentage}%
+            </strong>
+            <span className="text-sm text-gray-500 dark:text-gray-400">
+              Progress
+            </span>
           </div>
-
         </div>
 
         {/* Progress Bar */}
-        <div className="progress-section">
-
-          <div className="progress-text">
+        <div className="mb-6">
+          <div className="mb-2 flex justify-between text-sm font-medium text-gray-600 dark:text-gray-300">
             <span>Overall Progress</span>
             <span>{completionPercentage}%</span>
           </div>
 
-          <div className="progress-bar">
+          <div className="h-3 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
             <div
-              className="progress-fill"
+              className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-500"
               style={{ width: `${completionPercentage}%` }}
             ></div>
           </div>
-
         </div>
 
         {/* Bottom */}
-        <div className="bottom-section">
-
-          <p>
-            Remaining Tasks: <strong>{activeTasks}</strong>
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-5 dark:border-gray-700 sm:flex-row">
+          <p className="text-gray-500 dark:text-gray-400">
+            Remaining Tasks:{" "}
+            <strong className="text-purple-600 dark:text-purple-300">
+              {activeTasks}
+            </strong>
           </p>
 
           <button
-            className="clear-button"
             onClick={clearCompleted}
             disabled={completedTasks === 0}
+            className="rounded-lg bg-gray-100 px-4 py-2 font-medium text-gray-600 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             Clear Completed
           </button>
-
         </div>
-
       </div>
     </div>
   );
